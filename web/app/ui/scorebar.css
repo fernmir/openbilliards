@@ -1,0 +1,182 @@
+/* Copyright (c) Meta Platforms, Inc. and affiliates. */
+
+/* ui/scorebar.css — the table screen's score bar (scorebar.js links this sheet
+   at its CSS_V and builds the bar only once the sheet applies, so the bar is
+   never drawn unstyled). Sizes are px at step 1: the design is drawn at the
+   4/3 step and divided by 4/3 here, and the scale steps' zoom (#hud2-bar is
+   one of the roots in hud.js's ob-hud2-scale rule) carries them to 4/3 and 2.
+   Colours, radii, line heights, motion and stacking are --ob-* tokens. The
+   type is the kit's roles: the names .ob-title, the status and the discipline
+   .ob-caps (with its CJK arm); nothing here restates a role's size or weight.
+   The balls are game content: their paint comes per ball as --ball / --base
+   from ballset.js, and their numerals are part of that paint, sized to the
+   9 px disc, so they take no type role. */
+
+#hud2-bar {
+  position: fixed;
+  top: 30px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  z-index: var(--ob-z-hud);
+  box-sizing: border-box;
+  width: 762px;
+  min-height: 72px;
+  display: flex;
+  align-items: stretch;
+  padding: 5px;
+  border: 1px solid var(--ob-line-1);
+  border-radius: var(--ob-r-l);
+  background: var(--ob-glass-solid);
+  box-shadow: var(--ob-el-1);
+  font-family: var(--ob-font);
+  color: var(--ob-text-0);
+  pointer-events: none; /* passive chrome: every press reaches the table */
+  user-select: none;
+}
+/* no plates: the bar shrinks to the discipline and its balls */
+#hud2-bar.solo { width: fit-content; }
+/* scorebar.js's fit: where the bar would meet the toolbar or the side panel */
+#hud2-bar.off { visibility: hidden; }
+/* the open hall hides the table screen's chrome in the frame it opens, and
+   the live replay player hides it in its own sheet (playback.css); neither
+   list names the bar, so it hides itself under both */
+body.ob-shell-open #hud2-bar { opacity: 0; visibility: hidden; }
+html.ob-pb-live #hud2-bar { visibility: hidden; }
+
+/* ---- the plates: a player each; the seat to shoot is lit ----------------- */
+#hud2-bar .hud2-plate {
+  flex: 0 1 274px;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 0 17px;
+  border: 1px solid transparent;
+  border-radius: var(--ob-r-m);
+}
+#hud2-bar .hud2-plate[data-seat="2"] { align-items: flex-end; }
+#hud2-bar .hud2-plate.on { background: var(--ob-accent-dim); border-color: var(--ob-accent-line); }
+#hud2-bar.solo .hud2-plate { display: none; }
+/* the name is the kit's .ob-title; the unlit seat's reads one ink step down */
+#hud2-bar .hud2-name {
+  display: block;
+  white-space: nowrap;
+  color: var(--ob-text-1);
+}
+#hud2-bar .hud2-plate.on .hud2-name { color: var(--ob-text-0); }
+/* both plates carry the status words and only the lit plate shows its row, so
+   the two names sit on one line in every script; the min-height holds the row
+   should it be empty */
+#hud2-bar .hud2-turn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  visibility: hidden;
+  min-height: calc(var(--ob-fs--1) * var(--ob-lh-tight));
+}
+#hud2-bar .hud2-plate.on .hud2-turn { visibility: inherit; }
+#hud2-bar .hud2-dot {
+  flex: none;
+  width: 6.75px;
+  height: 6.75px;
+  border-radius: var(--ob-r-full);
+  background: var(--ob-accent);
+}
+#hud2-bar .hud2-status {
+  display: block;
+  white-space: nowrap;
+  line-height: var(--ob-lh-tight);
+  color: var(--ob-accent-text);
+}
+
+/* ---- the slot: the discipline, and for 9-ball and 10-ball the balls ------ */
+#hud2-bar .hud2-slot {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 0 4px;
+}
+#hud2-bar .hud2-game {
+  display: block;
+  white-space: nowrap;
+  line-height: var(--ob-lh-tight);
+  color: var(--ob-text-1);
+}
+#hud2-bar .hud2-balls { display: flex; gap: 3px; }
+#hud2-bar .hud2-balls:empty { display: none; }
+#hud2-bar .hud2-ball {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--ob-r-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ball, var(--ob-text-2));
+}
+#hud2-bar .hud2-ball.stripe {
+  background: linear-gradient(var(--base, var(--ob-text-0)) 25%,
+    var(--ball, var(--ob-text-2)) 25% 75%, var(--base, var(--ob-text-0)) 75%);
+}
+/* the 8 is near the bar's own ground: a hairline keeps its edge */
+#hud2-bar .hud2-ball.dark { box-shadow: inset 0 0 0 1px var(--ob-line-2); }
+#hud2-bar .hud2-ball::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 35% 30%,
+    color-mix(in oklab, var(--ob-text-0) 55%, transparent), transparent 60%);
+}
+#hud2-bar .hud2-num {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--ob-r-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ob-text-0);
+  color: var(--ob-bg-0);
+  font-size: 6.75px;
+  font-weight: var(--ob-fw-bold);
+  line-height: var(--ob-lh-glyph);
+  font-variant-numeric: tabular-nums;
+}
+/* a pocketed ball: an empty ring with its number */
+#hud2-bar .hud2-ball.down {
+  background: none;
+  transform: scale(0.9167);
+  box-shadow: inset 0 0 0 1.125px color-mix(in oklab, var(--ob-text-0) 22%, transparent);
+}
+#hud2-bar .hud2-ball.down::after { display: none; }
+#hud2-bar .hud2-ball.down .hud2-num {
+  background: none;
+  font-weight: var(--ob-fw-semi);
+  color: color-mix(in oklab, var(--ob-text-0) 32%, transparent);
+}
+/* the ball on. 1.6 px, not the design's 1.5: Chrome rounds a line width
+   times the zoom down to whole px, so 1.5 drew one at the 4/3 step written
+   1.333333, a hair under 4/3; at 1.3333334 (hud.js) both draw 1, 2 and 3 at
+   the three steps on a 1x screen, and 1.6 draws 2 at the step either way */
+#hud2-bar .hud2-ball.on { outline: 1.6px solid var(--ob-accent); outline-offset: 1.875px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #hud2-bar .hud2-plate {
+    transition: background-color var(--ob-t-med) var(--ob-ease), border-color var(--ob-t-med) var(--ob-ease);
+  }
+}
+/* a coarse pointer's screen keeps its own layout */
+@media (pointer: coarse) { #hud2-bar { display: none; } }
+
+/* while the bar shows (scorebar.js sets the classes from its fit), the side
+   panel's title and, with the balls, #rack step aside */
+html.ob-hud2-bar #hud h1[data-i18n] { display: none; }
+html.ob-hud2-bar.ob-hud2-bar-rack #rack { display: none; }
